@@ -12,12 +12,12 @@ module of one Maven build:
 | `csd-crypto-api` | `crypto-api` | 50002 | `/bcrypt/{plaintext}`, `/bcrypt?plaintext=…&salt=…` and `/bcryptcheck`: BCrypt hashing |
 | `csd-web` | `api-client` | 10080 | A Thymeleaf page listing the languages it fetches from `http://language-api/languages` |
 
-The web application never knows where the language API runs. Its `RestTemplate` is marked
+The web application never knows where the language API runs. Its `RestClient.Builder` is marked
 `@LoadBalanced`, so Spring Cloud LoadBalancer resolves the host name `language-api` to whichever
 instance Eureka has registered under that name. `csd-integration-tests` starts all four in one JVM and
 checks exactly that.
 
-It needs Java 25 and uses Spring Boot 4.1 with Spring Cloud 2025.1. The Maven wrapper downloads Maven
+It needs Java 25 and uses Spring Boot 4.2 with Spring Cloud 2026.0. The Maven wrapper downloads Maven
 itself, so to run a full build, including the format check and the tests:
 
     ./mvnw clean verify

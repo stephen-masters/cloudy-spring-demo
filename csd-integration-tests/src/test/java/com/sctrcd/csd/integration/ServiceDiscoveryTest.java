@@ -21,9 +21,7 @@ import org.springframework.cloud.client.ServiceInstance;
 import org.springframework.cloud.client.discovery.DiscoveryClient;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpMethod;
 import org.springframework.web.client.RestClient;
-import org.springframework.web.client.RestTemplate;
 
 /**
  * Starts the whole demo in one JVM: the Eureka server, the crypto and language APIs, and the web
@@ -87,14 +85,14 @@ class ServiceDiscoveryTest {
     void shouldReachTheCryptoApiByItsServiceName() {
         awaitInstancesOf("crypto-api");
 
-        // The web application's load-balanced RestTemplate resolves "crypto-api" through Eureka.
-        Map<String, String> hash = web.getBean(RestTemplate.class)
-                .exchange(
-                        "http://crypto-api/bcrypt/hello",
-                        HttpMethod.GET,
-                        null,
-                        new ParameterizedTypeReference<Map<String, String>>() {})
-                .getBody();
+        // A RestClient from the web application's load-balanced builder resolves "crypto-api" through
+        // Eureka.
+        Map<String, String> hash = web.getBean(RestClient.Builder.class)
+                .build()
+                .get()
+                .uri("http://crypto-api/bcrypt/hello")
+                .retrieve()
+                .body(new ParameterizedTypeReference<Map<String, String>>() {});
 
         assertThat(hash).containsEntry("plaintext", "hello").containsKeys("hashtext", "salt");
         assertThat(Objects.requireNonNull(hash).get("hashtext")).startsWith("$2a$");

@@ -12,11 +12,11 @@ application: nothing is released or deployed, and the code should stay as
 short as the point it makes.
 
 The point is this. A web application (`csd-web`) calls an API by its
-service name, `http://language-api/languages`, through a `@LoadBalanced`
-`RestTemplate`. Spring Cloud LoadBalancer asks the Eureka client for the
-instances registered under that name and sends the request to one of them.
-Neither side is configured with the other's address; both know only where
-Eureka is.
+service name, `http://language-api/languages`, through a `RestClient` built
+from a `@LoadBalanced` `RestClient.Builder`. Spring Cloud LoadBalancer asks
+the Eureka client for the instances registered under that name and sends the
+request to one of them. Neither side is configured with the other's address;
+both know only where Eureka is.
 
 ## Hard rules
 
@@ -66,7 +66,7 @@ converge; drop each one once the enforcer passes without it.
 
 Each module's unit tests switch the Eureka client off. `csd-web`'s test
 puts Spring Cloud's simple discovery client in its place, so the
-load-balanced `RestTemplate` still resolves `language-api` to an instance.
+load-balanced `RestClient` still resolves `language-api` to an instance.
 
 ## Checks
 
