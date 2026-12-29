@@ -19,11 +19,11 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 /**
  * The home page, with discovery mocked. Eureka is switched off and Spring Cloud's simple discovery client
- * answers for "language-api" instead, so the load-balanced {@link RestTemplate} still has to resolve the
+ * answers for "language-api" instead, so the load-balanced {@link RestClient} still has to resolve the
  * service name to an instance. {@link MockRestServiceServer} sits below the load balancer and plays the
  * language API at the address that instance gives. csd-integration-tests runs the same page against a
  * real Eureka server and a real language API.
@@ -40,13 +40,13 @@ class HomeControllerTest {
     private MockMvc mvc;
 
     @Autowired
-    private RestTemplate restTemplate;
+    private RestClient.Builder restClientBuilder;
 
     private MockRestServiceServer languageApi;
 
     @BeforeEach
     void setUp() {
-        languageApi = MockRestServiceServer.bindTo(restTemplate).build();
+        languageApi = MockRestServiceServer.bindTo(restClientBuilder).build();
     }
 
     @Test

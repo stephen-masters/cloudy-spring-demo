@@ -5,23 +5,22 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 @Controller
 public class HomeController {
 
     private static final Logger log = LoggerFactory.getLogger(HomeController.class);
 
-    private final RestTemplate restTemplate;
+    private final RestClient.Builder restClientBuilder;
 
-    public HomeController(RestTemplate restTemplate) {
-        this.restTemplate = restTemplate;
+    public HomeController(RestClient.Builder restClientBuilder) {
+        this.restClientBuilder = restClientBuilder;
     }
 
     /**
@@ -36,10 +35,14 @@ public class HomeController {
     public List<Language> languages() {
         log.info("Requesting the list of languages...");
 
-        // Use the "smart" Eureka-aware RestTemplate: "language-api" is the name the language API
+        // Use a "smart" Eureka-aware RestClient: "language-api" is the name the language API
         // registers with Eureka, not a host name.
-        ResponseEntity<List<Language>> exchange = this.restTemplate.exchange(
-                "http://language-api/languages", HttpMethod.GET, null, new ParameterizedTypeReference<>() {});
+        ResponseEntity<List<Language>> exchange = this.restClientBuilder
+                .build()
+                .get()
+                .uri("http://language-api/languages")
+                .retrieve()
+                .toEntity(new ParameterizedTypeReference<>() {});
 
         log.info("Returned code [{}]: {}", exchange.getStatusCode(), exchange.getBody());
         return exchange.getBody();

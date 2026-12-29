@@ -4,7 +4,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.context.annotation.Bean;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 /**
  * The client application startup class. This is a Spring Boot microservice, hence the autoconfig
@@ -21,14 +21,14 @@ public class CsdWebApplication {
     }
 
     /**
-     * Ensures that API calls made via the {@link RestTemplate} will resolve endpoints via Eureka and the
-     * Spring Cloud LoadBalancer client-side load balancer.
+     * Ensures that API calls made via a {@link RestClient} built from this builder will resolve endpoints
+     * via Eureka and the Spring Cloud LoadBalancer client-side load balancer.
      *
-     * @return A Eureka-enabled, load balanced {@link RestTemplate}.
+     * @return A Eureka-enabled, load balanced {@link RestClient.Builder}.
      */
     @LoadBalanced
     @Bean
-    RestTemplate restTemplate() {
-        return new RestTemplate();
+    RestClient.Builder restClientBuilder() {
+        return RestClient.builder();
     }
 }
